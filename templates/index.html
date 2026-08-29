@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <title>Amharic OCR - AI Tools App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">MetaAppz</div>
+        <nav class="nav">
+            <a href="#">Home</a>
+            <a href="#">Tools</a>
+            <a href="/Resources">Resources</a>
+            <a href="#">Games</a>
+            <a href="#">Videos</a>
+            <a href="#">Shop</a>
+            <a href="#">Contact</a>
+        </nav>
+    </header>
+
+    <main class="page">
+        <h1 class="title">Amharic OCR - Amharic Text Converter</h1>
+        <p class="subtitle">
+            Easily convert scanned Amharic books, images, newspapers, business and legal documents into editable and searchable text.
+            Upload your image and extract Amharic text instantly.
+        </p>
+
+        <section class="card">
+            <form method="POST" enctype="multipart/form-data" id="ocr-form">
+                <input type="file" name="image" id="image" accept="image/*" hidden required>
+
+                <div class="upload-box" id="upload-box">
+                    <div class="upload-title">↑</div>
+                    <div class="upload-hint">Drag & Drop file here or click to upload</div>
+                    <div class="file-name" id="file-name"></div>
+                </div>
+
+                <div class="controls">
+                    <button type="submit" class="btn-primary">Extract</button>
+                </div>
+            </form>
+
+            <div class="result-wrap {% if not image_url and not text %}hidden{% endif %}">
+                <div class="preview">
+                    <h3>Uploaded Image</h3>
+                    {% if image_url %}
+                    <img src="{{ image_url }}" alt="Uploaded image preview">
+                    {% else %}
+                    <p>No image uploaded yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="result">
+                    <h3>Result</h3>
+                    <pre id="result">{{ text }}</pre>
+                    <div class="actions">
+                        <button onclick="copyText()" type="button">Copy</button>
+                        <form method="POST" action="/download">
+                            <textarea name="text" style="display:none;">{{ text }}</textarea>
+                            <button type="submit" {% if not text %}disabled{% endif %}>Download .txt</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+    const uploadBox = document.getElementById("upload-box");
+    const imageInput = document.getElementById("image");
+    const fileName = document.getElementById("file-name");
+
+    uploadBox.addEventListener("click", () => imageInput.click());
+
+    imageInput.addEventListener("change", () => {
+        if (imageInput.files.length > 0) {
+            fileName.innerText = imageInput.files[0].name;
+        }
+    });
+
+    uploadBox.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        uploadBox.classList.add("dragover");
+    });
+
+    uploadBox.addEventListener("dragleave", () => {
+        uploadBox.classList.remove("dragover");
+    });
+
+    uploadBox.addEventListener("drop", (event) => {
+        event.preventDefault();
+        uploadBox.classList.remove("dragover");
+
+        const files = event.dataTransfer.files;
+        if (files.length > 0) {
+            if (files[0].type.startsWith("image/")) {
+                imageInput.files = files;
+                fileName.innerText = files[0].name;
+            } else {
+                fileName.innerText = "Please drop an image file.";
+            }
+        }
+    });
+
+    function copyText() {
+        navigator.clipboard.writeText(document.getElementById("result").innerText);
+    }
+    </script>
+</body>
+</html>

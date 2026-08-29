@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+  <title>Amharic Fidel Sliding Puzzle - ፍኖት Ethiopian AI HUB</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/amharic_fidel_sliding_puzzle.css') }}">
+</head>
+<body>
+  {% include "_tools_nav_chat.html" %}
+
+  <main class="page-wrap">
+    <h1 class="title">Amharic Fidel Sliding Puzzle</h1>
+    <p class="subtitle">
+      Challenge yourself with this Amharic sliding puzzle.
+      Arrange the Fidel tiles in the correct order before your moves run out to clear each level.
+    </p>
+
+    <section class="game-shell">
+      <div class="game-body">
+        <div id="levelComplete" class="level-complete"></div>
+        <div class="status-line">
+          Level: <span id="currentLevel"></span> | Moves left: <span id="movesLeft"></span>
+        </div>
+
+        <div class="sliding-puzzle-figure">
+          <ul id="boxContainer" class="sliding-puzzle">
+            <li id="1" class="tile">M</li>
+            <li id="2" class="tile">e</li>
+            <li id="3" class="tile">t</li>
+            <li id="4" class="tile">a</li>
+            <li id="5" class="tile">A</li>
+            <li id="6" class="tile">p</li>
+            <li id="7" class="tile">p</li>
+            <li id="8" class="tile">z</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/amharic_fidel_sliding_puzzle.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+  <title>Resources - AI Tools App</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/resources.css') }}">
+</head>
+<body>
+  {% include "_tools_nav_chat.html" %}
+
+  <main class="resources-page">
+    <section class="resources-shell">
+      <header class="resources-hero">
+        <p class="kicker">Resource Hub</p>
+        <h1>Resources</h1>
+        <p class="sub">Knowledge resources and AI assistants for Ethiopian-focused learning and productivity.</p>
+      </header>
+
+      <section class="resources-grid" aria-label="Available resources">
+        <a class="resource-card" href="/Resources/Ethiopian_Knowledge_AI_Assistant">
+          <div class="live">NEW</div>
+          <h3>Ethiopian Knowledge AI Assistant</h3>
+          <p>Upload documents, index culture and language content, and ask grounded questions with source snippets.</p>
+          <span class="cta">Open Assistant</span>
+        </a>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

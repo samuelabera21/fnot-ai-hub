@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <title>Amharic Numbers Converter - AI Tools App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/amharic_numbers.css') }}">
+</head>
+<body>
+      {% include "_tools_nav_chat.html" %}
+
+    <main class="page">
+        <h1 class="title">Amharic Numbers Converter</h1>
+        <p class="subtitle">
+            Quick tool to convert Western/Arabic numerals to Amharic words. In addition, it also provides a currency conversion which helps set any number into ‘birr’ and/or ‘santim’. You can also play the audio to listen to the Amharic pronunciation.
+        </p>
+
+        <section class="tool-card">
+            <div class="inner">
+                <form method="POST">
+                    <div class="label">Enter Number to Convert</div>
+
+                    <div class="input-wrap">
+                        <input id="number-input" type="number" step="0.01" name="number" value="{{ number_value }}" required>
+                        <button type="button" class="sound-btn" onclick="speakInput()">🔊</button>
+                    </div>
+
+                    <div class="modes">
+                        <label>
+                            <input type="radio" name="mode" value="normal" {% if mode != 'currency' %}checked{% endif %}>
+                            Numeral
+                        </label>
+                        <label>
+                            <input type="radio" name="mode" value="currency" {% if mode == 'currency' %}checked{% endif %}>
+                            Currency
+                        </label>
+                    </div>
+
+                    <button class="submit-btn" type="submit">Submit</button>
+                </form>
+
+                {% if result %}
+                <div class="result-card">
+                    <div class="result-text" id="result-text">{{ result }}</div>
+                    <button type="button" class="copy-btn" onclick="copyResult()">📋</button>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Build fallback text from the current input if no result card exists yet.
+        function buildTextFromCurrentInput() {
+            const numberField = document.getElementById("number-input");
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            const value = numberField.value;
+            if (!value) {
+                return "";
+            }
+            return mode === "currency" ? value + " ብር" : value;
+        }
+
+        // Prefer converted result text; fallback to what the user currently typed.
+        function getTextForSpeech() {
+            const resultNode = document.getElementById("result-text");
+            if (resultNode && resultNode.innerText.trim()) {
+                return resultNode.innerText.trim();
+            }
+            return buildTextFromCurrentInput();
+        }
+
+        // Fallback: use browser speech synthesis if backend gTTS is unavailable.
+        function speakWithBrowserFallback(text) {
+            if (!window.speechSynthesis) {
+                alert("Audio generation failed. Please check your internet and try again.");
+                return;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = "am-ET";
+            utterance.rate = 0.95;
+
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Request MP3 audio from Flask/gTTS endpoint and play it in the browser.
+        async function speakInput() {
+            const textForSpeech = getTextForSpeech();
+            if (!textForSpeech) {
+                return;
+            }
+
+            const soundButton = document.querySelector(".sound-btn");
+            soundButton.disabled = true;
+
+            try {
+                const response = await fetch("/Tools/Numbers_to_Amharic_Words_Converter/speak", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ text: textForSpeech })
+                });
+
+                if (!response.ok) {
+                    throw new Error("Speech request failed");
+                }
+
+                const audioBlob = await response.blob();
+                const audioUrl = URL.createObjectURL(audioBlob);
+                const audio = new Audio(audioUrl);
+
+                audio.onended = () => URL.revokeObjectURL(audioUrl);
+                audio.onerror = () => URL.revokeObjectURL(audioUrl);
+
+                await audio.play();
+            } catch (error) {
+                speakWithBrowserFallback(textForSpeech);
+            } finally {
+                soundButton.disabled = false;
+            }
+        }
+
+        // Copy the converted Amharic result text.
+        function copyResult() {
+            const resultNode = document.getElementById("result-text");
+            if (!resultNode) {
+                return;
+            }
+            navigator.clipboard.writeText(resultNode.innerText.trim());
+        }
+    </script>
+</body>
+</html>

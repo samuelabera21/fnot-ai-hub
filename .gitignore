@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+
+node_modules/
+*.pyc
+*.pyo
+.python-version
+venv/
+.venv/
+*.wav
+*.mp3
+static/audio/
